@@ -1,0 +1,40 @@
+# =============================================================================
+# Self-Healing LLM Security Pipeline — Python Dependencies
+# =============================================================================
+# Exact versions tested (Python 3.10+). Install with:
+#   pip install -r requirements.txt
+#
+# Pinned versions ensure full reproducibility of the ablation study results.
+# Minimum bounds (>=) are included for forward-compatibility reference.
+# =============================================================================
+
+# --- Core API Framework ---
+fastapi==0.136.1          # >=0.100.0  — ASGI web framework for Shield Proxy
+uvicorn==0.47.0           # >=0.22.0   — ASGI server (Starlette/FastAPI runtime)
+pydantic>=2.0             #             — Request validation (bundled with FastAPI)
+
+# --- Config & HTTP ---
+pyyaml==6.0.3             # >=6.0      — YAML config.yaml parser/writer
+requests==2.32.5          # >=2.31.0   — HTTP client for downstream LLM calls
+python-dotenv==1.0.1      #             — .env file loader for API keys
+
+# --- Data & Reporting ---
+numpy>=1.23.5,<2.0          #             — Array ops for semantic embedding math (must be <2 for faiss-cpu compatibility)
+pandas>=2.0               #             — Ablation results DataFrame + Markdown tables
+tabulate==0.10.0          #             — Backend for pandas .to_markdown()
+
+# --- Target LLM Backends ---
+google-generativeai==0.8.6 #            — Google Gemini (google_ai backend)
+
+# --- Semantic Defense Layer (Layer 2) ---
+# Primary backend: dense embeddings + FAISS cosine index
+sentence-transformers>=2.7.0  # >=2.7.0 — all-MiniLM-L6-v2 encoder (384-dim)
+faiss-cpu>=1.7.4,<1.9.0       # >=1.7.0  — Exact cosine ANN index (IndexFlatIP); pinned to <1.9 for NumPy 1.x compat
+# Fallback backend: TF-IDF n-gram embeddings (no GPU required)
+scikit-learn>=1.4.0           # >=1.4.0  — TfidfVectorizer + cosine_similarity
+
+# --- Red-Team Evaluation Framework ---
+# Garak version is intentionally unpinned — install latest stable:
+#   pip install garak
+# Tested with garak>=0.10.0. Verify with: python -m garak --version
+garak

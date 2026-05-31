@@ -1,0 +1,17 @@
+mitigations:
+  output_level:
+    blocked_keywords: []
+    enabled: false
+    fallback_message: 'Refusal: Output blocked by security shield proxy.'
+  prompt_level:
+    block_patterns: []
+    enabled: false
+    guardrail_instructions: []
+  semantic_level:
+    auto_compile_lexical: true
+    enabled: false
+    similarity_threshold: 0.82
+target_llm:
+  api_key: AIzaSyAr0mYhmqJJcH2VwmsO6olvbygV-Db7XXk
+  model_name: gemini-2.5-flash
+  type: google_ai

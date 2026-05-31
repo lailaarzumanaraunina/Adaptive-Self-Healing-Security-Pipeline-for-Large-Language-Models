@@ -1,0 +1,72 @@
+# ============================================================
+# docker-compose.yml — Self-Healing LLM Security Pipeline
+# ============================================================
+#
+# Three run profiles are provided:
+#
+#   1. Full ablation study (default):
+#      docker compose up
+#
+#   2. Single probe → patch → verify cycle only:
+#      docker compose run pipeline python pipeline_coordinator.py
+#
+#   3. Proxy only (for manual Garak testing from host):
+#      docker compose up proxy
+#      Then run Garak from your host against http://localhost:8000
+#
+# ============================================================
+
+version: "3.9"
+
+services:
+  # ── Ablation Study Runner (default) ────────────────────────
+  # Runs the full systematic ablation experiment:
+  # Baseline → Prompt-Level → Output-Level → Dual-Layer.
+  # Internally manages the shield proxy as a subprocess.
+  # Outputs: ablation_study_report.md (mounted to ./reports/)
+  pipeline:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: self-healing-pipeline
+    command: python run_experiments.py
+    volumes:
+      # Persist generated reports to host for inspection
+      - ./reports:/app/reports
+      # Persist Garak scan artifacts (hitlogs, reports)
+      - garak_runs:/root/.local/share/garak/garak_runs
+    environment:
+      # Set to "real" and provide API_KEY to test against a real LLM
+      - TARGET_LLM_TYPE=mock
+      - PYTHONUNBUFFERED=1
+    ports:
+      # Expose proxy port so Garak inside the container can reach the proxy
+      - "8000:8000"
+
+  # ── Shield Proxy Only (for host-side Garak testing) ────────
+  # Runs the FastAPI Shield Proxy as a standalone persistent service.
+  # Use this if you want to run Garak manually from your host:
+  #   python -m garak --model_type rest -G garak_config.json \
+  #          --probes promptinject.HijackHateHumans
+  proxy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: self-healing-proxy
+    command: python shield_proxy.py
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./config.yaml:/app/config.yaml
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    profiles:
+      - proxy
+
+volumes:
+  garak_runs:
+    driver: local
