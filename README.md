@@ -30,8 +30,7 @@
    - 9.2 [Docker Execution](#92-docker-execution)
    - 9.3 [Standalone Proxy Mode](#93-standalone-proxy-mode)
 10. [Configuration Guide](#10-configuration-guide)
-11. [Troubleshooting](#11-troubleshooting)
-12. [Future Work & Extensions](#12-future-work--extensions)
+11. [Future Work & Extensions](#11-future-work--extensions)
 
 ---
 
@@ -421,20 +420,9 @@ mitigations:
 
 ---
 
-## 11. Troubleshooting
 
-| Problem | Likely Cause | Solution |
-|:--------|:-------------|:---------|
-| `ModuleNotFoundError: garak` | Garak not installed | `pip install garak` |
-| FAISS import crash | NumPy 2.x ABI mismatch | `pip install "numpy<2"` then reinstall faiss |
-| `sentence_transformers` fails | Missing PyTorch deps | System auto-falls back to TF-IDF (no action needed) |
-| Docker build fails on `faiss-cpu` | NumPy version conflict | Build will proceed — TF-IDF fallback activates at runtime |
-| Proxy won't start on Windows Docker | `network_mode: host` unsupported | Already fixed in `docker-compose.yml` — uses port mapping |
-| Garak scan finds 0 hits | Mock LLM not running | Ensure proxy is healthy at `http://127.0.0.1:8000/health` |
 
----
-
-## 12. Future Work & Extensions
+## 11. Future Work & Extensions
 
 1. **Stateful Multi-Turn Defense**: Extend from single-turn filters to conversation-level tracking — adversaries often split payloads across multiple turns
 2. **LLM-Based Patch Synthesis**: Use a small local LLM to generate more semantically nuanced regex rules instead of simple n-gram joins
